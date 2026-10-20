@@ -6,23 +6,48 @@ version=2.9
 #############################################################
 PLUGINPATH='/usr/lib/enigma2/python/Plugins/Extensions/ArabicSavior'
 
+# Terminal Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+
+log() {
+    # Automatically colorize based on the log tag
+    case "$1" in
+        *\[INFO\]*) echo -e "${CYAN}$1${NC}" ;;
+        *\[OK\]*) echo -e "${GREEN}$1${NC}" ;;
+        *\[WARN\]*) echo -e "${YELLOW}$1${NC}" ;;
+        *\[ERROR\]*) echo -e "${RED}$1${NC}" ;;
+        *) echo -e "$1" ;;
+    esac
+}
+
+echo -e "${GREEN}=========================================================${NC}"
+echo -e "${GREEN}         ArabicSavior v${version} INSTALLER UTILITY              ${NC}"
+echo -e "${GREEN}=========================================================${NC}"
+
 # Download and install plugin
-cd /tmp
+cd /tmp || exit
 set -e
 rm -rf *ArabicSavior* > /dev/null 2>&1
-echo "Backup keymap.xml"
-echo ""
+
+log "[INFO] Backing up keymap.xml..."
 cp -f $PLUGINPATH/keymap.xml /tmp > /dev/null 2>&1 || true
 
 # Download the specific tarball using the raw URL provided
-wget --no-check-certificate -O main.tar.gz https://github.com/popking159/ArabicSavior/raw/refs/heads/main/main.tar.gz
+log "[INFO] Downloading main plugin tree archive..."
+wget -q --no-check-certificate -O main.tar.gz https://github.com/popking159/ArabicSavior/raw/refs/heads/main/main.tar.gz
 
 if [ -f '/tmp/main.tar.gz' ]; then
-   	opkg remove enigma2-plugin-extensions-arabicsavior > /dev/null 2>&1 || true
-	rm -rf $PLUGINPATH > /dev/null 2>&1
+    log "[INFO] Removing old installation..."
+    opkg remove enigma2-plugin-extensions-arabicsavior > /dev/null 2>&1 || true
+    rm -rf $PLUGINPATH > /dev/null 2>&1
 fi
 
 # Extract the downloaded tarball
+log "[INFO] Extracting payload contents..."
 tar -xf main.tar.gz
 
 # Handle both possible extraction directory structures
@@ -36,28 +61,24 @@ fi
 rm -rf *ArabicSavior* > /dev/null 2>&1
 rm -rf main.tar.gz main usr > /dev/null 2>&1
 
-echo "Restore keymap.xml"
+log "[INFO] Restoring keymap.xml..."
 cp -f /tmp/keymap.xml $PLUGINPATH > /dev/null 2>&1 || true
-echo ""
 set +e
 cd ..
 sync
 
 ### Check if plugin installed correctly
 if [ ! -d "$PLUGINPATH" ]; then
-	echo "Something went wrong .. Plugin not installed"
-	exit 1
+    log "[ERROR] Something went wrong .. Plugin not installed"
+    exit 1
 fi
 
 sync
-echo "#########################################################"
-echo "#      ArabicSavior INSTALLED SUCCESSFULLY              #"
-echo "#                 mfaraj57  &  RAED                     #"              
-echo "#                     support                           #"
-echo "#   https://www.tunisia-sat.com/forums/threads/3896466/ #"
-echo "#########################################################"
-echo "#           your Device will RESTART Now                #"
-echo "#########################################################"
-sleep 3
-killall -9 enigma2 
+echo -e "${GREEN}#########################################################${NC}"
+echo -e "${GREEN}#      ArabicSavior INSTALLED SUCCESSFULLY              #${NC}"
+echo -e "${GREEN}#                  mfaraj57  &  RAED                    #${NC}"              
+echo -e "${GREEN}#                    support                            #${NC}"
+echo -e "${GREEN}#   https://www.tunisia-sat.com/forums/threads/3896466/ #${NC}"
+echo -e "${GREEN}#########################################################${NC}"
+
 exit 0
